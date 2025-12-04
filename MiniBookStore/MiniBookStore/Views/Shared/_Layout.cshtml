@@ -1,0 +1,87 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Mini Book Store</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>Mini Book Store</h2>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="@Url.Action("Index", "Home")" class="nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")">
+                    <i class="fas fa-home"></i>
+                    <span>Home</span>
+                </a>
+                <a href="@Url.Action("Index", "Pedidos")" class="nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Pedidos" ? "active" : "")">
+                    <i class="fas fa-receipt"></i>
+                    <span>Orders</span>
+                </a>
+                <a href="@Url.Action("Index", "Carrito")" class="nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Carrito" ? "active" : "")">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Cart</span>
+                    @if (ViewBag.CartCount != null && ViewBag.CartCount > 0)
+                    {
+                        <span class="cart-badge">@ViewBag.CartCount</span>
+                    }
+                </a>
+                <a href="@Url.Action("Profile", "Account")" class="nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Account" ? "active" : "")">
+                    <i class="fas fa-user"></i>
+                    <span>Account</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="@Url.Action("Logout", "Account")" class="nav-item logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Search Bar -->
+            <div class="search-container">
+                <form asp-controller="Home" asp-action="Search" method="get">
+                    <i class="fas fa-search"></i>
+                    <input type="text" name="query" placeholder="Search" class="search-input" />
+                </form>
+            </div>
+
+            <!-- Page Content -->
+            <div class="content">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle"></i>
+                        @TempData["Success"]
+                    </div>
+                }
+
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-error">
+                        <i class="fas fa-exclamation-circle"></i>
+                        @TempData["Error"]
+                    </div>
+                }
+
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,97 @@
+﻿@model IEnumerable<MiniBookStore.Models.Pedido>
+@{
+    ViewData["Title"] = "Orders";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/orders.css" asp-append-version="true" />
+}
+
+<h1 class="page-title">Orders</h1>
+
+<div class="orders-grid">
+    @if (Model != null && Model.Any())
+    {
+        @foreach (var pedido in Model)
+        {
+            <div class="order-card">
+                <div class="order-header">
+                    <div class="order-info">
+                        <h3 class="order-number">Order #@pedido.IdPedido</h3>
+                        <p class="order-date">@pedido.FechaPedido.ToString("MMMM dd, yyyy")</p>
+                    </div>
+                    <span class="order-status status-@pedido.Estado?.ToLower()">
+                        @pedido.Estado
+                    </span>
+                </div>
+            
+
+                <div class="order-preview">
+                    @{
+                        var detalles = ViewBag.DetallesPorPedido as Dictionary<int, List<MiniBookStore.Models.DetallePedido>>;
+                        var detallesPedido = detalles?.ContainsKey(pedido.IdPedido) == true 
+                            ? detalles[pedido.IdPedido] 
+                            : new List<MiniBookStore.Models.DetallePedido>();
+                    }
+
+                    @if (detallesPedido.Any())
+                    {
+                        @foreach (var detalle in detallesPedido.Take(2))
+                        {
+                            var libro = ViewBag.LibrosPorDetalle as Dictionary<int, MiniBookStore.Models.Libro>;
+                            var libroActual = libro?.ContainsKey(detalle.IdDetalle) == true 
+                                ? libro[detalle.IdDetalle] 
+                                : null;
+
+                            <div class="order-item">
+                                <div class="order-item-image">
+                                    @if (libroActual != null && !string.IsNullOrEmpty(libroActual.ImagenUrl))
+                                    {
+                                        <img src="~/img/@libroActual.ImagenUrl" alt="@libroActual.Titulo" />
+                                    }
+                                    else
+                                    {
+                                        <div class="item-placeholder">
+                                            <i class="fas fa-book"></i>
+                                        </div>
+                                    }
+                                </div>
+                                <div class="order-item-info">
+                                    <p class="item-title">@(libroActual?.Titulo ?? "Book Title")</p>
+                                    <p class="item-price">$@detalle.PrecioUnitario.ToString("F2")</p>
+                                </div>
+                            </div>
+                        }
+
+                        @if (detallesPedido.Count > 2)
+                        {
+                            <p class="more-items">+@(detallesPedido.Count - 2) more items</p>
+                        }
+                    }
+                </div>
+
+                <div class="order-footer">
+                    <div class="order-total">
+                        <span class="total-label">Total</span>
+                        <span class="total-amount">$@pedido.Total.ToString("F2")</span>
+                    </div>
+                    <a href="@Url.Action("Details", "Pedidos", new { id = pedido.IdPedido })" class="btn-view-order">
+                        View Order
+                    </a>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="empty-orders">
+            <i class="fas fa-receipt"></i>
+            <h3>No orders yet</h3>
+            <p>When you make a purchase, your orders will appear here.</p>
+            <a href="@Url.Action("Index", "Home")" class="btn-shop-now">
+                <i class="fas fa-shopping-bag"></i>
+                Start Shopping
+            </a>
+        </div>
+    }
+</div>

@@ -1,0 +1,210 @@
+﻿@model MiniBookStore.Models.Usuario
+@{
+    ViewData["Title"] = "My Account";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
+}
+
+<h1 class="page-title">My Account</h1>
+
+<div class="profile-container">
+    <!-- Header del perfil -->
+    <div class="profile-header">
+        <div class="profile-avatar">
+            <i class="fas fa-user"></i>
+        </div>
+        <h2 class="profile-name">@(Model.Nombre ?? "User")</h2>
+        <p class="profile-email">@Model.Email</p>
+    </div>
+
+    <!-- Estadísticas del usuario -->
+    <div class="profile-stats">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-shopping-bag"></i>
+            </div>
+            <p class="stat-value">@(ViewBag.TotalOrders ?? 0)</p>
+            <p class="stat-label">Total Orders</p>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-shopping-cart"></i>
+            </div>
+            <p class="stat-value">@(ViewBag.CartCount ?? 0)</p>
+            <p class="stat-label">Items in Cart</p>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-calendar"></i>
+            </div>
+            <p class="stat-value">@Model.FechaRegistro.ToString("MMM yyyy")</p>
+            <p class="stat-label">Member Since</p>
+        </div>
+    </div>
+
+    <!-- Contenido del perfil -->
+    <div class="profile-content">
+        <!-- Información Personal -->
+        <div class="profile-section">
+            <div class="section-header">
+                <h3 class="section-title">Personal Information</h3>
+                <button type="button" class="btn-edit" onclick="toggleEditMode('personal')">
+                    <i class="fas fa-edit"></i>
+                    Edit
+                </button>
+            </div>
+
+            <!-- Vista de solo lectura -->
+            <div id="personal-view" class="info-display">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Full Name</span>
+                        <span class="info-value">@(Model.Nombre ?? "Not set")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Email</span>
+                        <span class="info-value">@Model.Email</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Phone</span>
+                        <span class="info-value @(string.IsNullOrEmpty(Model.Telefono) ? "empty" : "")">
+                            @(Model.Telefono ?? "Not set")
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Account Type</span>
+                        <span class="info-value">@(Model.TipoUsuario ?? "Standard")</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulario de edición -->
+            <form id="personal-form" class="profile-edit-form" asp-action="Profile" method="post">
+                <input type="hidden" asp-for="IdUsuario" />
+                <input type="hidden" asp-for="Email" />
+                <input type="hidden" asp-for="ContrasenaHash" />
+                <input type="hidden" asp-for="Activo" />
+                <input type="hidden" asp-for="Rol" />
+                <input type="hidden" asp-for="TipoUsuario" />
+                <input type="hidden" asp-for="FechaRegistro" />
+
+                <div class="info-grid">
+                    <div class="form-group-profile">
+                        <label asp-for="Nombre">Full Name</label>
+                        <input asp-for="Nombre" class="form-control-profile" placeholder="John Doe" />
+                    </div>
+                    <div class="form-group-profile">
+                        <label>Email</label>
+                        <input value="@Model.Email" class="form-control-profile" disabled />
+                        <small style="color: var(--text-gray); font-size: 0.85rem;">Email cannot be changed</small>
+                    </div>
+                    <div class="form-group-profile">
+                        <label asp-for="Telefono">Phone</label>
+                        <input asp-for="Telefono" class="form-control-profile" placeholder="(809) 555-1234" />
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-save">
+                        <i class="fas fa-save"></i>
+                        Save Changes
+                    </button>
+                    <button type="button" class="btn-cancel" onclick="toggleEditMode('personal')">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Información de Cuenta -->
+        <div class="profile-section">
+            <div class="section-header">
+                <h3 class="section-title">Account Settings</h3>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Account Status</span>
+                    <span class="info-value" style="color: var(--success-green);">
+                        <i class="fas fa-check-circle"></i> Active
+                    </span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Member Since</span>
+                    <span class="info-value">@Model.FechaRegistro.ToString("MMMM dd, yyyy")</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">User Role</span>
+                    <span class="info-value">@(Model.Rol ?? "User")</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="profile-section">
+            <div class="section-header">
+                <h3 class="section-title">Quick Actions</h3>
+            </div>
+
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                <a href="@Url.Action("Index", "Pedidos")" class="btn-edit" style="flex: 1; min-width: 200px; justify-content: center;">
+                    <i class="fas fa-receipt"></i>
+                    View My Orders
+                </a>
+                <a href="@Url.Action("Index", "Carrito")" class="btn-edit" style="flex: 1; min-width: 200px; justify-content: center;">
+                    <i class="fas fa-shopping-cart"></i>
+                    View My Cart
+                </a>
+                <a href="@Url.Action("Index", "Home")" class="btn-edit" style="flex: 1; min-width: 200px; justify-content: center;">
+                    <i class="fas fa-book"></i>
+                    Browse Books
+                </a>
+            </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="profile-section">
+            <div class="danger-zone">
+                <h3 class="danger-zone-title">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Danger Zone
+                </h3>
+                <p class="danger-zone-description">
+                    Once you delete your account, there is no going back. Please be certain.
+                </p>
+                <button type="button" class="btn-danger" onclick="confirmDelete()">
+                    <i class="fas fa-trash"></i>
+                    Delete Account
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleEditMode(section) {
+            const view = document.getElementById(`${section}-view`);
+            const form = document.getElementById(`${section}-form`);
+
+            if (form.classList.contains('active')) {
+                form.classList.remove('active');
+                view.style.display = 'block';
+            } else {
+                form.classList.add('active');
+                view.style.display = 'none';
+            }
+        }
+
+        function confirmDelete() {
+            if (confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
+                if (confirm('This will permanently delete all your data. Are you absolutely sure?')) {
+                    // Aquí podrías implementar la eliminación de cuenta
+                    alert('Account deletion feature coming soon.');
+                }
+            }
+        }
+    </script>
+}

@@ -1,0 +1,155 @@
+﻿@model MiniBookStore.Models.Libro
+@{
+    ViewData["Title"] = Model.Titulo;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/book-details.css" asp-append-version="true" />
+}
+
+<div class="book-details-container">
+    <!-- Botón para regresar -->
+    <div class="back-button-container">
+        <a href="@Url.Action("Index", "Home")" class="btn-back">
+            <i class="fas fa-arrow-left"></i>
+            Back to Dashboard
+        </a>
+    </div>
+
+    <div class="book-details-content">
+        <!-- COLUMNA IZQUIERDA: Imagen del libro -->
+        <div class="book-details-image">
+            @if (!string.IsNullOrEmpty(Model.ImagenUrl))
+            {
+                <img src="~/img/@Model.ImagenUrl"
+                     alt="@Model.Titulo"
+                     class="detail-book-image"
+                     onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'book-placeholder-large\'><i class=\'fas fa-book\'></i></div>';" />
+            }
+            else
+            {
+                <div class="book-placeholder-large">
+                    <i class="fas fa-book"></i>
+                </div>
+            }
+        </div>
+
+        <!-- COLUMNA DERECHA: Información del libro -->
+        <div class="book-details-info">
+            <!-- Título -->
+            <h1 class="detail-book-title">@Model.Titulo</h1>
+
+            <!-- Meta información -->
+            <div class="book-meta">
+                @if (!string.IsNullOrEmpty(Model.Editorial))
+                {
+                    <p class="meta-item">
+                        <i class="fas fa-building"></i>
+                        <strong>Editorial:</strong> @Model.Editorial
+                    </p>
+                }
+
+                @if (!string.IsNullOrEmpty(Model.FechaPublicacion))
+                {
+                    <p class="meta-item">
+                        <i class="fas fa-calendar"></i>
+                        <strong>Publicación:</strong> @Model.FechaPublicacion
+                    </p>
+                }
+
+                <p class="meta-item">
+                    <i class="fas fa-boxes"></i>
+                    <strong>Stock:</strong>
+                    @if (Model.Stock > 0)
+                    {
+                        <span class="stock-available">@Model.Stock disponibles</span>
+                    }
+                    else
+                    {
+                        <span class="stock-unavailable">Agotado</span>
+                    }
+                </p>
+            </div>
+
+            <!-- Precio -->
+            <div class="book-price-large">
+                $@Model.Precio.ToString("F2")
+            </div>
+
+            <!-- Descripción -->
+            <div class="book-description">
+                <h3>Descripción</h3>
+                @if (!string.IsNullOrEmpty(Model.Descripcion))
+                {
+                    <p>@Model.Descripcion</p>
+                }
+                else
+                {
+                    <p>Una aventura épica de fantasía</p>
+                }
+            </div>
+
+            <!-- Acciones: Agregar al carrito -->
+            <div class="book-actions">
+                @if (Model.Stock > 0)
+                {
+                    <form asp-controller="Carrito" asp-action="Agregar" method="post" class="add-to-cart-form">
+                        <input type="hidden" name="idLibro" value="@Model.IdLibro" />
+
+                        <div class="quantity-selector">
+                            <label for="cantidad">Cantidad:</label>
+                            <div class="quantity-controls">
+                                <button type="button" class="qty-btn" onclick="decrementQty()">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <input type="number"
+                                       id="cantidad"
+                                       name="cantidad"
+                                       value="1"
+                                       min="1"
+                                       max="@Model.Stock"
+                                       class="qty-input"
+                                       readonly />
+                                <button type="button" class="qty-btn" onclick="incrementQty(@Model.Stock)">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-add-to-cart">
+                            <i class="fas fa-shopping-cart"></i>
+                            Add to Cart
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <button class="btn-out-of-stock" disabled>
+                        <i class="fas fa-times-circle"></i>
+                        Out of Stock
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function incrementQty(max) {
+            const input = document.getElementById('cantidad');
+            let value = parseInt(input.value);
+            if (value < max) {
+                input.value = value + 1;
+            }
+        }
+
+        function decrementQty() {
+            const input = document.getElementById('cantidad');
+            let value = parseInt(input.value);
+            if (value > 1) {
+                input.value = value - 1;
+            }
+        }
+    </script>
+}

@@ -1,0 +1,225 @@
+﻿@model MiniBookStore.Models.Pedido
+@{
+    ViewData["Title"] = $"Order #{Model.IdPedido}";
+    var detalles = ViewBag.Detalles as IEnumerable<MiniBookStore.Models.DetallePedido>;
+    var libros = ViewBag.Libros as Dictionary<int, MiniBookStore.Models.Libro>;
+    var direccion = ViewBag.Direccion as MiniBookStore.Models.DireccionEnvio;
+    var pago = ViewBag.Pago as MiniBookStore.Models.Pago;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/order-details.css" asp-append-version="true" />
+}
+
+<div class="order-details-container">
+    <!-- Botón para regresar -->
+    <div class="back-button-container">
+        <a href="@Url.Action("Index", "Pedidos")" class="btn-back-orders">
+            <i class="fas fa-arrow-left"></i>
+            Back to Orders
+        </a>
+    </div>
+
+    <!-- Header de la orden -->
+    <div class="order-details-header">
+        <div class="order-header-info">
+            <h1 class="order-number-large">Order #@Model.IdPedido</h1>
+            <p class="order-date-large">
+                <i class="fas fa-calendar"></i>
+                Placed on @Model.FechaPedido.ToString("MMMM dd, yyyy 'at' hh:mm tt")
+            </p>
+        </div>
+        <span class="order-status-large status-@Model.Estado?.ToLower()">
+            @Model.Estado
+        </span>
+    </div>
+
+    <!-- Mensaje de éxito (si viene del checkout) -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="success-message">
+            <i class="fas fa-check-circle"></i>
+            <div class="success-message-content">
+                <h3>Order Confirmed!</h3>
+                <p>@TempData["Success"]</p>
+                <p>We'll send you shipping updates to your email.</p>
+                <p>Your order is being processed and will be shipped soon.</p>
+            </div>
+        </div>
+    }
+
+    <!-- Contenido principal -->
+    <div class="order-details-content">
+        <!-- Lista de items -->
+        <div class="order-items-section">
+            <h2 class="section-title">Order Items</h2>
+
+            @if (detalles != null && detalles.Any())
+            {
+                <div class="order-items-list">
+                    @foreach (var detalle in detalles)
+                    {
+                        var libro = libros?.ContainsKey(detalle.IdLibro) == true ? libros[detalle.IdLibro] : null;
+
+                        <div class="order-detail-item">
+                            <div class="item-image">
+                                @if (libro != null && !string.IsNullOrEmpty(libro.ImagenUrl))
+                                {
+                                    <img src="~/img/@libro.ImagenUrl" alt="@libro.Titulo" />
+                                }
+                                else
+                                {
+                                    <div class="item-image-placeholder">
+                                        <i class="fas fa-book"></i>
+                                    </div>
+                                }
+                            </div>
+                            <div class="item-details">
+                                <h3 class="item-title">@(libro?.Titulo ?? "Book Title")</h3>
+                                <div class="item-meta">
+                                    <p class="item-quantity">
+                                        <i class="fas fa-boxes"></i>
+                                        Quantity: @detalle.Cantidad
+                                    </p>
+                                    <p class="item-price-unit">
+                                        <i class="fas fa-tag"></i>
+                                        $@detalle.PrecioUnitario.ToString("F2") each
+                                    </p>
+                                </div>
+                                @if (!string.IsNullOrEmpty(detalle.CodigoDescuento))
+                                {
+                                    <p class="item-discount" style="color: var(--success-green); font-size: 0.9rem; margin: 0;">
+                                        <i class="fas fa-ticket-alt"></i>
+                                        Discount code applied: @detalle.CodigoDescuento
+                                    </p>
+                                }
+                            </div>
+                            <div class="item-price-section">
+                                <p class="item-total-price">$@((detalle.PrecioUnitario * detalle.Cantidad).ToString("F2"))</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p style="text-align: center; color: var(--text-gray); padding: 2rem;">
+                    No items found for this order.
+                </p>
+            }
+        </div>
+
+        <!-- Sidebar con resumen y detalles -->
+        <div class="order-summary-sidebar">
+            <!-- Resumen del pedido -->
+            <div class="summary-card">
+                <h2 class="card-title">Order Summary</h2>
+
+                <div class="summary-row">
+                    <span class="summary-label">Subtotal</span>
+                    <span class="summary-value">$@Model.Total.ToString("F2")</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Shipping</span>
+                    <span class="summary-value">Free</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Tax</span>
+                    <span class="summary-value">$0.00</span>
+                </div>
+                <div class="summary-total">
+                    <span class="total-label">Total</span>
+                    <span class="total-amount">$@Model.Total.ToString("F2")</span>
+                </div>
+            </div>
+
+            <!-- Información de envío -->
+            @if (direccion != null)
+            {
+                <div class="shipping-card">
+                    <h2 class="card-title">Shipping Information</h2>
+
+                    <div class="info-row">
+                        <i class="fas fa-user"></i>
+                        <div class="info-text">
+                            <strong>Recipient</strong>
+                            <span>@direccion.NombreDestinatario</span>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div class="info-text">
+                            <strong>Address</strong>
+                            <span>
+                                @direccion.Nombre<br />
+                                @direccion.Provincia, @direccion.CodigoPostal<br />
+                                @direccion.Pais
+                            </span>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <i class="fas fa-phone"></i>
+                        <div class="info-text">
+                            <strong>Phone</strong>
+                            <span>@direccion.Telefono</span>
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(direccion.Descripcion))
+                    {
+                        <div class="info-row">
+                            <i class="fas fa-comment"></i>
+                            <div class="info-text">
+                                <strong>Notes</strong>
+                                <span>@direccion.Descripcion</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            <!-- Información de pago -->
+            @if (pago != null)
+            {
+                <div class="payment-card">
+                    <h2 class="card-title">Payment Information</h2>
+
+                    <div class="info-row">
+                        <i class="fas fa-credit-card"></i>
+                        <div class="info-text">
+                            <strong>Payment Method</strong>
+                            <span>@pago.MetodoPago</span>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <i class="fas fa-calendar-check"></i>
+                        <div class="info-text">
+                            <strong>Payment Date</strong>
+                            <span>@pago.FechaPago.ToString("MMMM dd, yyyy")</span>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <i class="fas fa-info-circle"></i>
+                        <div class="info-text">
+                            <strong>Payment Status</strong>
+                            <span style="color: @(pago.EstadoPago == "Confirmado" ? "var(--success-green)" : "var(--primary-yellow)"); font-weight: 600;">
+                                @pago.EstadoPago
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Botones de acción -->
+            <div class="action-buttons">
+                <a href="@Url.Action("Index", "Home")" class="btn-secondary-action">
+                    <i class="fas fa-home"></i>
+                    Continue Shopping
+                </a>
+                <a href="@Url.Action("Index", "Pedidos")" class="btn-primary-action">
+                    <i class="fas fa-receipt"></i>
+                    View All Orders
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

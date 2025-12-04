@@ -1,0 +1,170 @@
+﻿@model List<dynamic>
+@{
+    ViewData["Title"] = "Shopping Cart";
+    var total = ViewBag.Total as decimal? ?? 0;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/cart.css" asp-append-version="true" />
+}
+
+<h1 class="page-title">Shopping Cart</h1>
+
+<div class="cart-container">
+    @if (Model != null && Model.Any())
+    {
+        <div class="cart-content">
+            <!-- Lista de items del carrito -->
+            <div class="cart-items-section">
+                @foreach (var item in Model)
+                {
+                    var carrito = item.Carrito as MiniBookStore.Models.Carrito;
+                    var libro = item.Libro as MiniBookStore.Models.Libro;
+
+                    <div class="cart-item-card">
+                        <div class="cart-item-image">
+                            @if (libro != null && !string.IsNullOrEmpty(libro.ImagenUrl))
+                            {
+                                <img src="~/img/@libro.ImagenUrl" alt="@libro.Titulo" />
+                            }
+                            else
+                            {
+                                <div class="cart-item-placeholder">
+                                    <i class="fas fa-book"></i>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="cart-item-details">
+                            <h3 class="cart-item-title">@(libro?.Titulo ?? "Book Title")</h3>
+                            <p class="cart-item-price">$@(libro?.Precio.ToString("F2") ?? "0.00")</p>
+
+                            <div class="cart-item-actions">
+                                <form class="quantity-update-form" data-cart-id="@carrito.IdCarrito">
+                                    <div class="cart-quantity-controls">
+                                        <button type="button" class="cart-qty-btn btn-decrease" data-action="decrease">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                        <input type="number"
+                                               class="cart-qty-input"
+                                               value="@carrito.Cantidad"
+                                               min="1"
+                                               max="@(libro?.Stock ?? 99)"
+                                               readonly />
+                                        <button type="button" class="cart-qty-btn btn-increase" data-action="increase" data-max="@(libro?.Stock ?? 99)">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <form asp-action="Eliminar" asp-controller="Carrito" method="post" style="display: inline;">
+                                    <input type="hidden" name="id" value="@carrito.IdCarrito" />
+                                    <button type="submit" class="btn-remove-item">
+                                        <i class="fas fa-trash"></i>
+                                        Remove
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Resumen del carrito -->
+            <div class="cart-summary">
+                <h2 class="summary-title">Order Summary</h2>
+
+                <div class="summary-row">
+                    <span class="summary-label">Subtotal</span>
+                    <span class="summary-value">$@total.ToString("F2")</span>
+                </div>
+
+                <div class="summary-row">
+                    <span class="summary-label">Shipping</span>
+                    <span class="summary-value">Free</span>
+                </div>
+
+                <div class="summary-total">
+                    <span class="total-label">Total</span>
+                    <span class="total-amount">$@total.ToString("F2")</span>
+                </div>
+
+                <a href="@Url.Action("Checkout", "Carrito")" class="btn-checkout">
+                    <i class="fas fa-lock"></i>
+                    Proceed to Checkout
+                </a>
+
+                <form asp-action="Vaciar" asp-controller="Carrito" method="post">
+                    <button type="submit" class="btn-clear-cart">
+                        Clear Cart
+                    </button>
+                </form>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="empty-cart">
+            <i class="fas fa-shopping-cart"></i>
+            <h3>Your cart is empty</h3>
+            <p>Add some books to get started!</p>
+            <a href="@Url.Action("Index", "Home")" class="btn-start-shopping">
+                <i class="fas fa-book"></i>
+                Start Shopping
+            </a>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Actualizar cantidad del carrito
+        document.querySelectorAll('.quantity-update-form').forEach(form => {
+            const cartId = form.dataset.cartId;
+            const input = form.querySelector('.cart-qty-input');
+            const decreaseBtn = form.querySelector('.btn-decrease');
+            const increaseBtn = form.querySelector('.btn-increase');
+            const max = parseInt(increaseBtn.dataset.max);
+
+            decreaseBtn.addEventListener('click', async () => {
+                let value = parseInt(input.value);
+                if (value > 1) {
+                    value--;
+                    input.value = value;
+                    await updateQuantity(cartId, value);
+                }
+            });
+
+            increaseBtn.addEventListener('click', async () => {
+                let value = parseInt(input.value);
+                if (value < max) {
+                    value++;
+                    input.value = value;
+                    await updateQuantity(cartId, value);
+                }
+            });
+        });
+
+        async function updateQuantity(cartId, cantidad) {
+            try {
+                const formData = new FormData();
+                formData.append('idCarrito', cartId);
+                formData.append('cantidad', cantidad);
+
+                const response = await fetch('@Url.Action("ActualizarCantidad", "Carrito")', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+                    }
+                });
+
+                if (response.ok) {
+                    location.reload();
+                }
+            } catch (error) {
+                console.error('Error updating quantity:', error);
+            }
+        }
+    </script>
+}

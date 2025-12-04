@@ -1,0 +1,44 @@
+﻿@model IEnumerable<MiniBookStore.Models.Libro>
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<h1 class="page-title">Dashboard</h1>
+
+<div class="dashboard-grid">
+    @if (Model != null && Model.Any())
+    {
+        @foreach (var libro in Model)
+        {
+            <div class="book-card">
+                <div class="book-cover">
+                    @if (!string.IsNullOrEmpty(libro.ImagenUrl))
+                    {
+                        <img src="~/img/@libro.ImagenUrl"
+                             alt="@libro.Titulo"
+                             class="book-image"
+                             onerror="this.onerror=null; this.src='/img/book-default.jpg';" />
+                    }
+                    else
+                    {
+                        <img src="~/img/book-default.jpg" alt="@libro.Titulo" class="book-image" />
+                    }
+                </div>
+                <div class="book-info">
+                    <h3 class="book-title" title="@libro.Titulo">@libro.Titulo</h3>
+                    <p class="book-price">$@libro.Precio.ToString("F2")</p>
+                    <a href="@Url.Action("Details", "Libros", new { id = libro.IdLibro })" class="btn-view-details">
+                        View Details
+                    </a>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="fas fa-book-open"></i>
+            <p>No hay libros disponibles en este momento</p>
+        </div>
+    }
+</div>

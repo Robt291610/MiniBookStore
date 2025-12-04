@@ -1,0 +1,188 @@
+﻿@model MiniBookStore.Views.ViewModels.CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/checkout.css" asp-append-version="true" />
+}
+
+<h1 class="page-title">Checkout</h1>
+
+<div class="checkout-container">
+    <form asp-action="ProcessCheckout" asp-controller="Carrito" method="post" class="checkout-content">
+        <!-- Formulario de checkout -->
+        <div class="checkout-form-section">
+            <h2 class="form-section-title">Shipping & Payment Information</h2>
+
+            <!-- Información de envío -->
+            <div class="form-section">
+                <h3 class="section-subtitle">Shipping Address</h3>
+
+                <div class="form-grid">
+                    <div class="form-group-checkout">
+                        <label asp-for="NombreDestinatario">Recipient Name <span>*</span></label>
+                        <input asp-for="NombreDestinatario" class="form-control-checkout" placeholder="Name" />
+                        <span asp-validation-for="NombreDestinatario" class="invalid-feedback"></span>
+                    </div>
+
+                    <div class="form-group-checkout">
+                        <label asp-for="Telefono">Phone <span>*</span></label>
+                        <input asp-for="Telefono" class="form-control-checkout" placeholder="Phone number" />
+                        <span asp-validation-for="Telefono" class="invalid-feedback"></span>
+                    </div>
+                </div>
+
+                <div class="form-grid full-width">
+                    <div class="form-group-checkout">
+                        <label asp-for="Direccion">Address <span>*</span></label>
+                        <input asp-for="Direccion" class="form-control-checkout" placeholder="123 Main St, Apt 4B" />
+                        <span asp-validation-for="Direccion" class="invalid-feedback"></span>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group-checkout">
+                        <label asp-for="Provincia">Province <span>*</span></label>
+                        <input asp-for="Provincia" class="form-control-checkout" placeholder="Santo Domingo" />
+                        <span asp-validation-for="Provincia" class="invalid-feedback"></span>
+                    </div>
+
+                    <div class="form-group-checkout">
+                        <label asp-for="CodigoPostal">Postal Code <span>*</span></label>
+                        <input asp-for="CodigoPostal" type="number" class="form-control-checkout" placeholder="10101" />
+                        <span asp-validation-for="CodigoPostal" class="invalid-feedback"></span>
+                    </div>
+                </div>
+
+                <div class="form-grid full-width">
+                    <div class="form-group-checkout">
+                        <label asp-for="Pais">Country <span>*</span></label>
+                        <input asp-for="Pais" class="form-control-checkout" value="República Dominicana" readonly />
+                        <span asp-validation-for="Pais" class="invalid-feedback"></span>
+                    </div>
+                </div>
+
+                <div class="form-grid full-width">
+                    <div class="form-group-checkout">
+                        <label asp-for="Descripcion">Additional Notes (Optional)</label>
+                        <textarea asp-for="Descripcion" class="form-control-checkout" placeholder="Delivery instructions..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Método de pago -->
+            <div class="form-section">
+                <h3 class="section-subtitle">Payment Method</h3>
+
+                <div class="payment-methods">
+                    <div class="payment-option">
+                        <input type="radio" id="creditCard" name="MetodoPago" value="Credit Card" required />
+                        <label for="creditCard" class="payment-label">
+                            <i class="fas fa-credit-card"></i>
+                            <span>Credit Card</span>
+                        </label>
+                    </div>
+
+                    <div class="payment-option">
+                        <input type="radio" id="debitCard" name="MetodoPago" value="Debit Card" />
+                        <label for="debitCard" class="payment-label">
+                            <i class="fas fa-credit-card"></i>
+                            <span>Debit Card</span>
+                        </label>
+                    </div>
+
+                    <div class="payment-option">
+                        <input type="radio" id="paypal" name="MetodoPago" value="PayPal" />
+                        <label for="paypal" class="payment-label">
+                            <i class="fab fa-paypal"></i>
+                            <span>PayPal</span>
+                        </label>
+                    </div>
+
+                    <div class="payment-option">
+                        <input type="radio" id="cash" name="MetodoPago" value="Cash on Delivery" />
+                        <label for="cash" class="payment-label">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <span>Cash on Delivery</span>
+                        </label>
+                    </div>
+                </div>
+                <span asp-validation-for="MetodoPago" class="invalid-feedback"></span>
+            </div>
+
+            <!-- Código de descuento -->
+            <div class="form-section">
+                <div class="form-grid full-width">
+                    <div class="form-group-checkout">
+                        <label asp-for="CodigoDescuento">Discount Code (Optional)</label>
+                        <input asp-for="CodigoDescuento" class="form-control-checkout" placeholder="Enter discount code" />
+                    </div>
+                </div>
+            </div>
+
+            <input type="hidden" asp-for="Total" />
+        </div>
+
+        <!-- Resumen de la orden -->
+        <div class="order-summary-section">
+            <h2 class="order-summary-title">Order Summary</h2>
+
+            <div class="order-items">
+                @foreach (var item in Model.Items)
+                {
+                    <div class="order-item">
+                        <div class="order-item-image">
+                            @if (!string.IsNullOrEmpty(item.ImagenUrl))
+                            {
+                                <img src="~/img/@item.ImagenUrl" alt="@item.Titulo" />
+                            }
+                            else
+                            {
+                                <div class="order-item-placeholder">
+                                    <i class="fas fa-book"></i>
+                                </div>
+                            }
+                        </div>
+                        <div class="order-item-details">
+                            <p class="order-item-title">@item.Titulo</p>
+                            <p class="order-item-quantity">Qty: @item.Cantidad</p>
+                            <p class="order-item-price">$@item.Subtotal.ToString("F2")</p>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="summary-row">
+                <span class="summary-label">Subtotal</span>
+                <span class="summary-value">$@Model.Total.ToString("F2")</span>
+            </div>
+
+            <div class="summary-row">
+                <span class="summary-label">Shipping</span>
+                <span class="summary-value">Free</span>
+            </div>
+
+            <div class="summary-row">
+                <span class="summary-label">Tax</span>
+                <span class="summary-value">$0.00</span>
+            </div>
+
+            <div class="summary-total">
+                <span class="total-label">Total</span>
+                <span class="total-amount">$@Model.Total.ToString("F2")</span>
+            </div>
+
+            <button type="submit" class="btn-place-order">
+                <i class="fas fa-check-circle"></i>
+                Place Order
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
